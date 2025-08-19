@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>GeoNotes | PG Sem II Geography, Patna University</title>
+    <!-- Google Fonts (original) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Link YOUR styles.css (original link kept) -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Feather Icons (original) -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <!-- Font Awesome (original optional) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <!-- === Inline added styles for animations & upgraded UI === -->
+    <style>
+      :root{
+        --bg1: #071426;
+        --bg2: #102a43;
+        --card-bg: rgba(255,255,255,0.05);
+        --glass-border: rgba(255,255,255,0.08);
+        --accent: #00d9ff;
+        --muted: rgba(255,255,255,0.75);
+        --glass-blur: 10px;
+        --shadow: 0 10px 30px rgba(2,6,23,0.6);
+      }
+
+      /* base */
+      *{box-sizing:border-box}
+      html,body{height:100%}
+      body{
+        margin:0;
+        font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        background: radial-gradient(1200px 600px at 10% 10%, rgba(0,217,255,0.06), transparent),
+                    linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%);
+        color: #eef6ff;
+        -webkit-font-smoothing:antialiased;
+        -moz-osx-font-smoothing:grayscale;
+        overflow-y: auto;
+        padding: 32px;
+      }
+
+      .container{
+        max-width:1200px;
+        margin:0 auto;
+        display:block;
+      }
+
+      /* Header */
+      .main-header{
+        position:relative;
+        border-radius:18px;
+        padding:36px;
+        margin-bottom:28px;
+        background: linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+        box-shadow: var(--shadow);
+        overflow:visible;
+        backdrop-filter: blur(var(--glass-blur));
+        border: 1px solid var(--glass-border);
+      }
+      .header-content{position:relative; z-index:2}
+      .logo{display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px;color:var(--muted)}
+      .logo .logo-icon{width:26px;height:26px}
+      .main-header h1{margin:8px 0 4px;font-size:30px;letter-spacing:0.2px}
+      .university-affiliation, .tagline{margin:0;opacity:0.9;color:rgba(235,245,255,0.9)}
+
+      /* Animated decorative shapes */
+      .header-bg-shape, .header-bg-shape-2 {
+        position:absolute;
+        border-radius:50%;
+        filter: blur(100px);
+        opacity:0.35;
+        z-index:1;
+        transform: translateZ(0);
+        animation: floaty 8s ease-in-out infinite alternate;
+        pointer-events:none;
+      }
+      .header-bg-shape { width:420px;height:420px; left:-80px; top:-140px; background: linear-gradient(90deg,#00d9ff,#6b73ff); }
+      .header-bg-shape-2 { width:260px;height:260px; right:-60px; bottom:-60px; background: linear-gradient(90deg,#ff7ab6,#ffd66b); animation-duration:10s; }
+
+      @keyframes floaty {
+        from { transform: translateY(0) rotate(0deg); }
+        to   { transform: translateY(30px) rotate(6deg); }
+      }
+
+      /* Courses section */
+      .courses-section h2{margin:0 0 16px;font-size:20px}
+      .course-grid{
+        display:grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap:18px;
+      }
+
+      .course-card{
+        background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.015));
+        border-radius: 14px;
+        padding: 14px;
+        border:1px solid var(--glass-border);
+        box-shadow: 0 8px 20px rgba(2,6,23,0.5);
+        transition: transform 350ms cubic-bezier(.2,.9,.2,1), box-shadow 350ms;
+        transform-origin: center;
+        overflow: hidden;
+        position:relative;
+        min-height:56px;
+      }
+      .course-card:hover{ transform: translateY(-6px) scale(1.01); box-shadow: 0 20px 40px rgba(2,6,23,0.6); }
+
+      .course-header{
+        display:flex;
+        align-items:center;
+        gap:12px;
+        justify-content:space-between;
+        cursor: pointer;
+        user-select:none;
+      }
+      .card-icon-wrapper{
+        width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+        background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+        border:1px solid rgba(255,255,255,0.03);
+      }
+      .card-title-group{flex:1;margin-left:10px}
+      .course-code{display:block;font-weight:700}
+      .course-title{display:block;font-size:15px;opacity:0.95}
+
+      .accordion-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;
+        transition: transform 300ms cubic-bezier(.2,.9,.2,1), background 300ms; color:var(--muted) }
+      .course-card.open .accordion-icon{ transform: rotate(180deg); color: var(--accent) }
+
+      .course-content{ margin-top:12px; overflow:hidden; transition: max-height 420ms cubic-bezier(.2,.9,.2,1), opacity 220ms; max-height:0; opacity:0.0; }
+      .course-content.open{ opacity:1; }
+
+      .chapter-list{ list-style:none;padding:0;margin:0; display:flex;flex-direction:column; gap:6px; }
+      .chapter-list li a{ display:flex; gap:10px; align-items:center; text-decoration:none; color:var(--muted); padding:8px;border-radius:8px; transition: background 180ms, transform 150ms; }
+      .chapter-list li a:hover{ background: linear-gradient(90deg, rgba(0,217,255,0.06), rgba(107,115,255,0.04)); transform: translateX(6px); color:var(--accent); }
+      .chapter-list li a span{ font-weight:700; min-width:28px; background: rgba(255,255,255,0.02); border-radius:6px; display:inline-flex; align-items:center; justify-content:center; padding:6px 8px; color:var(--muted) }
+
+      /* Coming soon card */
+      .coming-soon .status-badge{ background: rgba(255,255,255,0.04); color: var(--muted); padding:6px 10px; border-radius:10px; font-weight:600; }
+
+      /* footer */
+      footer{ margin-top:26px; text-align:center; padding:16px; color:rgba(235,245,255,0.75); font-size:13px; }
+
+      /* reveal animations */
+      .reveal { opacity:0; transform: translateY(18px) scale(0.995); transition: all 560ms cubic-bezier(.2,.9,.2,1); }
+      .reveal.visible { opacity:1; transform: translateY(0) scale(1); }
+
+      /* small screens */
+      @media (max-width:520px){
+        body{padding:18px}
+        .main-header{padding:22px}
+        .header-bg-shape{display:none}
+        .header-bg-shape-2{display:none}
+      }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Enhanced Header / Hero Section (original content preserved) -->
+        <header class="main-header enhanced-header">
+             <div class="header-content">
+                <div class="logo"><i data-feather="map-pin" class="logo-icon"></i>GeoNotes</div>
+                <h1>M.A. Geography Resources</h1>
+                <p class="university-affiliation">Patna University | Semester II</p>
+                <p class="tagline">Curated notes based on the official syllabus.</p>
+             </div>
+             <div class="header-bg-shape"></div> <!-- Decorative shape -->
+             <div class="header-bg-shape-2"></div>
+        </header>
+
+        <main>
+            <section class="courses-section">
+                <h2>Course Modules</h2>
+
+                <div class="course-grid">
+
+                    <!-- Course Card Item - CC-05 (Available, initially open) -->
+                    <div class="course-card available reveal" id="cc05">
+                        <div class="course-header" role="button" tabindex="0" aria-expanded="true" aria-controls="content-cc05">
+                            <div class="card-icon-wrapper planning-icon">
+                                <i data-feather="map"></i>
+                            </div>
+                            <div class="card-title-group">
+                                <span class="course-code">CC-05</span>
+                                <span class="course-title">Regional Planning</span>
+                            </div>
+                            <span class="accordion-icon" data-feather="chevron-down"></span>
+                        </div>
+                        <div class="course-content" id="content-cc05" role="region">
+                            <ul class="chapter-list">
+                                <li><a href="CC05/chapter1.html"><span>01</span> Understanding Regional Planning</a></li>
+                                <li><a href="CC05/chapter2.html"><span>02</span> The Regional Planning Process</a></li>
+                                <li><a href="CC05/chapter3.html"><span>03</span> Planning Regions: Concepts & Delineation</a></li>
+                                <li><a href="CC05/chapter4.html"><span>04</span> River Valley Regions</a></li>
+                                <li><a href="CC05/chapter5.html"><span>05</span> Metropolitan Regions</a></li>
+                                <li><a href="CC05/chapter6.html"><span>06</span> Problem Regions - Hilly & Tribal</a></li>
+                                <li><a href="CC05/chapter7.html"><span>07</span> Indicators of Development</a></li>
+                                <li><a href="CC05/chapter8.html"><span>08</span> Regional Disparities in India</a></li>
+                                <li><a href="CC05/chapter9.html"><span>09</span> The Need for Regional Planning</a></li>
+                                <li><a href="CC05/chapter10.html"><span>10</span> Regional Development - Problems & Prospects</a></li>
+                                <li><a href="CC05/chapter11.html"><span>11</span> Concept of Multi-Level Planning</a></li>
+                                <li><a href="CC05/chapter12.html"><span>12</span> Role of Panchayati Raj Institutions (PRIs)</a></li>
+                                <li><a href="CC05/chapter13.html"><span>13</span> Conceptualizing Development & Rural Development</a></li>
+                                <li><a href="CC05/chapter14.html"><span>14</span> Area-Based Approaches</a></li>
+                                <li><a href="CC05/chapter15.html"><span>15</span> Target-Group Approaches</a></li>
+                                <li><a href="CC05/chapter16.html"><span>16</span> Provision of Essential Services</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Course Card Item - CC-06 (Available, initially closed) -->
+                    <div class="course-card available reveal" id="cc06">
+                        <div class="course-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-cc06">
+                            <div class="card-icon-wrapper environment-icon">
+                                <i data-feather="wind"></i>
+                            </div>
+                             <div class="card-title-group">
+                                <span class="course-code">CC-06</span>
+                                <span class="course-title">Environment & Disaster Management</span>
+                            </div>
+                            <span class="accordion-icon" data-feather="chevron-down"></span>
+                        </div>
+                        <div class="course-content" id="content-cc06" role="region">
+                             <ul class="chapter-list">
+                                <li><a href="CC06/chapter1.html"><span>01</span> Meaning and Scope of Environmental Geography</a></li>
+                                <li><a href="CC06/chapter2.html"><span>02</span> Environmentalism</a></li>
+                                <li><a href="CC06/chapter3.html"><span>03</span> Ecology and Dynamics of Ecosystem</a></li>
+                                <li><a href="CC06/chapter4.html"><span>04</span> Types of Ecosystem – Marine and Terrestrial</a></li>
+                                <li><a href="CC06/chapter5.html"><span>05</span> Environmental Degradation: Causes and Effects</a></li>
+                                <li><a href="CC06/chapter6.html"><span>06</span> Air Pollution</a></li>
+                                <li><a href="CC06/chapter7.html"><span>07</span> Water Pollution</a></li>
+                                <li><a href="CC06/chapter8.html"><span>08</span> Soil Pollution</a></li>
+                                <li><a href="CC06/chapter9.html"><span>09</span> Global Warming – Causes and Effects</a></li>
+                                <li><a href="CC06/chapter10.html"><span>10</span> Sea-Level Changes</a></li>
+                                <li><a href="CC06/chapter11.html"><span>11</span> Ozone Depletion</a></li>
+                                <li><a href="CC06/chapter12.html"><span>12</span> Climatic Changes</a></li>
+                                <li><a href="CC06/chapter13.html"><span>13</span> Environmental Hazards and Disasters: Concepts</a></li>
+                                <li><a href="CC06/chapter14.html"><span>14</span> Flood and Droughts in India</a></li>
+                                <li><a href="CC06/chapter15.html"><span>15</span> International Environmental Treaties</a></li>
+                                <li><a href="CC06/chapter16.html"><span>16</span> National Action Plan on Climate Change (NAPCC)</a></li>
+                                <li><a href="CC06/chapter17.html"><span>17</span> Man-Made Disasters: Types</a></li>
+                                <li><a href="CC06/chapter18.html"><span>18</span> Man-Made Disasters: Examples from India</a></li>
+                                <li><a href="CC06/chapter19.html"><span>19</span> Mapping the Disasters</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Course Card Item - CC-07 (Resource & Economic Geography, initially closed) -->
+                    <div class="course-card available reveal" id="cc07">
+                        <div class="course-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-cc07">
+                            <div class="card-icon-wrapper economic-geo-icon">
+                                <i data-feather="bar-chart"></i>
+                            </div>
+                             <div class="card-title-group">
+                                <span class="course-code">M 203 (CC-07)</span>
+                                <span class="course-title">Resource & Economic Geography</span>
+                            </div>
+                             <span class="accordion-icon" data-feather="chevron-down"></span>
+                        </div>
+                        <div class="course-content" id="content-cc07" role="region">
+                             <ul class="chapter-list">
+                                <!-- Unit I -->
+                                <li><a href="CC07/chapter1.html"><span>01</span> Meaning and Scope of Economic Geography</a></li>
+                                <li><a href="CC07/chapter2.html"><span>02</span> Resource Conservation & Management (Water, Biotic)</a></li>
+                                <li><a href="CC07/chapter3.html"><span>03</span> Conventional Energy Resources (Coal, Petroleum)</a></li>
+                                <li><a href="CC07/chapter4.html"><span>04</span> Non-Conventional Energy Resources & Management</a></li>
+                                <!-- Unit II -->
+                                <li><a href="CC07/chapter5.html"><span>05</span> Weber's & Smith's Models of Industrial Location</a></li>
+                                <li><a href="CC07/chapter6.html"><span>06</span> Iron & Steel Industry (World, China, India)</a></li>
+                                <li><a href="CC07/chapter7.html"><span>07</span> Petro-Chemical Complexes (Reference to India)</a></li>
+                                <!-- Unit III -->
+                                <li><a href="CC07/chapter8.html"><span>08</span> Mineral Distribution (Iron Ore, Copper, Atomic)</a></li>
+                                <li><a href="CC07/chapter9.html"><span>09</span> Industrial Regions of USA and Japan</a></li>
+                                <li><a href="CC07/chapter10.html"><span>10</span> Inter-regional and Intra-regional Trade</a></li>
+                                <!-- Unit IV -->
+                                <li><a href="CC07/chapter11.html"><span>11</span> Agricultural Regions of the World</a></li>
+                                <li><a href="CC07/chapter12.html"><span>12</span> Von Thünen's Model of Agricultural Location</a></li>
+                                <li><a href="CC07/chapter13.html"><span>13</span> Food Production, Problems, and Food Security</a></li>
+                                <!-- Unit V -->
+                                <li><a href="CC07/chapter14.html"><span>14</span> World Trade Theories and Pattern</a></li>
+                                <li><a href="CC07/chapter15.html"><span>15</span> Impact of Globalization on World Economy</a></li>
+                                <li><a href="CC07/chapter16.html"><span>16</span> Role of WTO in World Trade</a></li>
+                                <li><a href="CC07/chapter17.html"><span>17</span> Export Processing Zone (EPZ) and SEZ</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                     <!-- Course Card Item (Coming Soon) - CC-08 -->
+                    <div class="course-card coming-soon reveal" id="cc08">
+                        <div class="course-header"> <!-- Non-interactive for "coming soon" -->
+                           <div class="card-icon-wrapper political-icon">
+                                <i data-feather="flag"></i>
+                            </div>
+                             <div class="card-title-group">
+                                <span class="course-code">CC-08</span>
+                                <span class="course-title">Geography Of India</span>
+                             </div>
+                             <span class="status-badge">Coming Soon</span>
+                        </div>
+                    </div>
+
+                    <!-- Course Card Item (Coming Soon) - CC-09 -->
+                    <div class="course-card coming-soon reveal" id="cc09">
+                        <div class="course-header"> <!-- Non-interactive for "coming soon" -->
+                            <div class="card-icon-wrapper population-icon">
+                                <i data-feather="bar-chart-2"></i>
+                            </div>
+                             <div class="card-title-group">
+                                <span class="course-code">CC-09</span>
+                                <span class="course-title">Cartographic Techniques</span>
+                             </div>
+                             <span class="status-badge">Coming Soon</span>
+                        </div>
+                    </div>
+
+                </div> <!-- End Course Grid -->
+            </section>
+        </main>
+    </div> <!-- End Container -->
+
+    <footer>
+        <div class="footer-container">
+            <p>GeoNotes by <strong>Kunal Kumar Singh</strong> | M.A. Geography (Patna University Syllabus)</p>
+            <p class="disclaimer">
+                 <strong>Disclaimer:</strong> Content for CC-05, CC-06 & CC-07 generated from syllabus for insight/structure only. Always consult primary academic sources and faculty guidance. Authenticity not guaranteed for examination use. No liability assumed for academic outcomes.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Link YOUR script.js at the end of the body (original kept) -->
+    <script src="script.js"></script>
+
+    <!-- === Inline added JS: accordion, animations, icon init === -->
+    <script>
+      // Make sure feather icons are processed
+      document.addEventListener('DOMContentLoaded', function(){
+        if(window.feather) feather.replace({ 'stroke-width': 1.5 });
+
+        // Setup accordion behaviour for course headers (preserves aria attributes)
+        const headers = document.querySelectorAll('.course-header[role="button"]');
+
+        function openContent(contentEl){
+          contentEl.classList.add('open');
+          // temporarily set maxHeight to scrollHeight for smooth transition
+          contentEl.style.maxHeight = contentEl.scrollHeight + 'px';
+        }
+        function closeContent(contentEl){
+          contentEl.style.maxHeight = contentEl.scrollHeight + 'px'; // set from current height to trigger transition
+          // allow browser a frame then set to 0
+          requestAnimationFrame(() => {
+            contentEl.style.maxHeight = '0px';
+            contentEl.classList.remove('open');
+          });
+        }
+
+        headers.forEach(header => {
+          const parentCard = header.closest('.course-card');
+          const controls = header.getAttribute('aria-controls');
+          const contentEl = controls ? document.getElementById(controls) : null;
+
+          // initialize open if aria-expanded="true"
+          const initiallyOpen = header.getAttribute('aria-expanded') === 'true';
+          if(contentEl){
+            if(initiallyOpen){
+              parentCard.classList.add('open');
+              contentEl.classList.add('open');
+              contentEl.style.maxHeight = contentEl.scrollHeight + 'px';
+            } else {
+              contentEl.style.maxHeight = '0px';
+            }
+          }
+
+          // click toggle
+          header.addEventListener('click', () => {
+            const expanded = header.getAttribute('aria-expanded') === 'true';
+            if(expanded){
+              header.setAttribute('aria-expanded','false');
+              parentCard.classList.remove('open');
+              if(contentEl) closeContent(contentEl);
+            } else {
+              header.setAttribute('aria-expanded','true');
+              parentCard.classList.add('open');
+              if(contentEl) openContent(contentEl);
+            }
+          });
+
+          // keyboard accessibility
+          header.addEventListener('keydown', (e) => {
+            if(e.key === 'Enter' || e.key === ' '){
+              e.preventDefault();
+              header.click();
+            }
+          });
+        });
+
+        // Intersection Observer for reveal animations
+        const reveals = document.querySelectorAll('.reveal');
+        if('IntersectionObserver' in window){
+          const io = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              if(entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                io.unobserve(entry.target);
+              }
+            });
+          }, {threshold: 0.12});
+          reveals.forEach(r => io.observe(r));
+        } else {
+          // fallback
+          reveals.forEach(r => r.classList.add('visible'));
+        }
+
+        // ensure chevrons are rotated for open cards on load
+        document.querySelectorAll('.course-card.open .accordion-icon').forEach(icon => {
+          icon.style.transform = 'rotate(180deg)';
+        });
+
+        // On window resize, adjust open panels to their content height (keeps things tidy)
+        window.addEventListener('resize', () => {
+          document.querySelectorAll('.course-content.open').forEach(c => {
+            c.style.maxHeight = c.scrollHeight + 'px';
+          });
+        });
+
+      });
+    </script>
+</body>
+</html>
